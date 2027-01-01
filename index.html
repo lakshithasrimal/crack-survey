@@ -215,7 +215,7 @@ function render(source){
  try{
  const sw=source.videoWidth||source.naturalWidth
  const sh=source.videoHeight||source.naturalHeight
- const w=canvas.width=720,h=canvas.height=960
+ const w=canvas.width=960,h=canvas.height=720
  const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale
  const ctx=canvas.getContext('2d')
  ctx.fillStyle='#eee';ctx.fillRect(0,0,w,h)
