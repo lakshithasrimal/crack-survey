@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132f35">
+<title>Crack Survey</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;background:#eff3f2;color:#132f35}
+main{max-width:510px;margin:auto;padding:20px 18px max(24px,env(safe-area-inset-bottom))}
+header,.row,button,a{display:flex;align-items:center;gap:12px}
+header{font-size:20px;letter-spacing:-.6px;font-weight:750;margin-bottom:26px}
+small{margin-left:auto;font-size:12px;letter-spacing:0;color:#45615e;font-weight:500}
+h1{font-size:26px;letter-spacing:-1px;margin:0 0 18px}
+section{background:white;border:1px solid #dce4e1;border-radius:22px;padding:20px;box-shadow:0 6px 16px #11302a06}
+label{font-size:14px;font-weight:600;flex:1;min-width:0}
+input{width:100%;background:#f6f8f8;border:1px solid #c6d4d1;border-radius:12px;font:600 26px system-ui;color:inherit;text-align:center;padding:10px 0;margin-top:8px}
+:focus-visible{outline:3px solid #e78736}
+#sample{margin:20px 0;background:#183940;position:relative;border-radius:14px;overflow:hidden;height:176px}
+#sample svg{width:100%;height:100%}
+#sample span{position:absolute;top:14px;left:15px;color:#d5e7e6;font-size:12px;letter-spacing:1px;text-transform:uppercase}
+output{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:18%;aspect-ratio:1;display:grid;place-content:center;background:white;color:#143783;text-align:center;white-space:pre;font:bold 20px/1.05 Arial}
+button,a{font:650 16px system-ui;cursor:pointer;background:#007763;border:0;color:white;border-radius:13px;justify-content:center;min-height:54px;width:100%;text-decoration:none;padding:8px}
+.alt{background:#e7f1ef;color:#14584e}
+.link{color:#35605b;background:none;min-height:44px;margin-top:6px;font-size:14px}
+button:active,a:active{opacity:.76}
+p{text-align:center;font-size:13px;color:#526b68}
+#frame{position:relative;margin:auto auto 14px;container-type:inline-size}
+video,img#photo{display:block;width:100%}
+#frame output{font-size:6.48cqw}
+[hidden]{display:none!important}
+#message{color:#933b19;font-weight:600}
+#review .row{margin:12px 0}
+#camera,#review{padding:12px}
+#frame{aspect-ratio:4/3;background:#eee}
+video{height:100%;object-fit:contain}
+#change,#write,#name{overflow-wrap:anywhere}
+button:disabled{opacity:.6}
+
+body.shooting{overflow:hidden}
+#camera{position:fixed;inset:0;z-index:10;padding:0;border:none;border-radius:0;background:#081112;overflow:hidden;color:white;touch-action:manipulation}
+#camera video{position:absolute;inset:0;object-fit:cover;cursor:crosshair}
+#frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:none;box-shadow:0 0 0 200vmax #0006;outline:1px solid #fffc;pointer-events:none;margin:0}
+#frame:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 33.2%,#fff3 33.33%,transparent 33.5%,transparent 66.5%,#fff3 66.67%,transparent 66.8%),linear-gradient(transparent 33.2%,#fff3 33.33%,transparent 33.5%,transparent 66.5%,#fff3 66.67%,transparent 66.8%)}
+#camera button{font-size:14px;min-height:44px;background:#101a1dcc;border:1px solid #fff5;width:auto;border-radius:30px;padding:0 15px}
+#bar,#dock{position:absolute;display:flex;align-items:center;gap:8px;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+#bar{top:max(12px,env(safe-area-inset-top))}
+#dock{bottom:max(16px,env(safe-area-inset-bottom));justify-content:center}
+#camera #shoot{width:74px;height:74px;border:4px solid white;background:white;box-shadow:inset 0 0 0 4px #142427,0 2px 6px #0006}
+#shoot:active{transform:scale(.92)}
+#hintCam{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));background:#101a1dd9;color:#fff;padding:8px 14px;border-radius:18px;text-align:center;width:max-content;max-width:88%;font-size:13px;pointer-events:none}
+#target{position:absolute;pointer-events:none;width:62px;height:62px;border:2px solid #ffdc54;box-shadow:0 0 2px #111;border-radius:12px;transform:translate(-50%,-50%)}
+@media(orientation:landscape){
+ #bar{flex-direction:column;right:auto}
+ #dock{left:auto;top:0;bottom:0}
+ #hintCam{bottom:max(10px,env(safe-area-inset-bottom));max-width:55%}
+}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon.svg" width="38" alt="">Crack Survey<small id="network"></small></header>
+<section id="location">
+<h1>Where should photos go?</h1>
+<p id="hint">Choose a folder for this session.</p>
+<button id="folder">Choose save folder</button>
+<button id="downloads" class="link">Use browser downloads</button>
+</section>
+<section id="setup" hidden>
+<button class="alt" id="change"></button>
+<p>3.2″ wide × 2.4″ high · 300 dpi</p>
+<h1>Photo reference</h1>
+<div class="row">
+<label>Enclosure no.<input id="enc" inputmode="numeric" maxlength="4" value="01"></label>
+<label>Crack no.<input id="crack" inputmode="numeric" maxlength="4" value="01"></label>
+</div>
+<div id="sample">
+<svg viewBox="0 0 360 176" preserveAspectRatio="none" aria-hidden="true">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#396068"/></pattern></defs>
+<path fill="url(#grid)" d="M0 0H360V176H0Z"/>
+<g fill="none" stroke="#85b8ae" stroke-width="2"><path d="M220 0l-8 23-21 11 5 9-33 16 4 12-40 11-8 23-35 22-9 27-25 22M163 59l-33-4-15-15-28-6M196 43l31 13 10 17 31 7 17 16"/><path stroke-width="1" d="M237 73l-4 13 10 11M119 105l-28-5-23 8M212 23l24-7 7-16"/></g>
+</svg>
+<span>Label preview</span><output id="example"></output>
+</div>
+<button id="open"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8Q2 6 4 6H7L9 3H15L17 6H20Q22 6 22 8V18Q22 20 20 20H4Q2 20 2 18Z"/><circle cx="12" cy="13" r="4"/></svg>Open camera</button>
+<button class="alt" id="phone" style="margin-top:10px">Phone camera</button><button class="link" id="choose">Choose existing photo</button>
+<input hidden type="file" accept="image/*" id="file">
+<input hidden type="file" accept="image/*" capture="environment" id="native">
+</section>
+<section id="camera" hidden>
+<video autoplay muted playsinline disablepictureinpicture></video>
+<div id="frame"><output id="live"></output></div>
+<div id="target" hidden></div>
+<div id="bar"><button id="back">Close</button><button hidden id="flash">Light off</button><button id="device">Phone camera</button></div>
+<div id="hintCam" role="status"></div>
+<div id="dock"><button id="shoot" aria-label="Capture photo"></button></div>
+</section>
+<section id="review" hidden>
+<img id="photo" alt="Labelled photograph">
+<p id="name"></p>
+<button id="write" hidden>Save JPEG</button>
+<a id="save" download>Download JPEG</a>
+<div class="row"><button class="alt" id="retake">Retake</button><button id="next">Next crack</button></div>
+<button class="link" id="edit">Edit reference</button>
+</section>
+<p role="status" id="message"></p>
+<p>Photos stay on this device.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const video=document.querySelector('video'), fields=[$('enc'),$('crack')]
+let stream, url, saved, session=0, busy=false, light=false
+let folder=null, jpeg
+if(typeof window.showDirectoryPicker!=='function'){
+ $('folder').hidden=true
+ $('hint').textContent='Folder selection is unavailable here. Use browser downloads or open the app in desktop Chrome or Edge on localhost or HTTPS.'
+ $('downloads').className=''
+}
+function destination(handle){
+ folder=handle
+ $('change').textContent=(folder?'Folder · '+folder.name:'Browser downloads')+'  ·  Change'
+ show('setup')
+}
+$('folder').onclick=async()=>{
+ try{
+ const handle=await window.showDirectoryPicker({id:'cracksurvey',mode:'readwrite'})
+ destination(handle)
+ }catch(e){
+ $('message').textContent=e.name==='AbortError'?'Choose a folder or use downloads.':'Cannot use this folder. Try another folder or use downloads.'
+ }
+}
+$('downloads').onclick=()=>destination(null)
+$('change').onclick=()=>show('location')
+$('write').onclick=async()=>{
+ const controls=document.querySelectorAll('#review button')
+ controls.forEach(b=>b.disabled=true)
+ try{
+ const name=$('save').download
+ let target
+ try{
+ await folder.getFileHandle(name)
+ throw new Error('exists')
+ }catch(e){
+ if(e.name!=='NotFoundError')throw e
+ target=await folder.getFileHandle(name,{create:true})
+ }
+ const writer=await target.createWritable()
+ await writer.write(jpeg)
+ await writer.close()
+ saved=true
+ $('name').textContent='Saved in '+folder.name+' / '+name
+ $('write').hidden=true
+ }catch(e){
+ $('message').textContent=e.message==='exists'?'File already exists. Download a separate copy.':'Folder save failed. Download this photo instead.'
+ $('save').hidden=false
+ }finally{controls.forEach(b=>b.disabled=false)}
+}
+// JPEG density is stored in the JFIF APP0 segment.
+async function printJPEG(blob){
+ const bytes=new Uint8Array(await blob.arrayBuffer())
+ const header=new Uint8Array([255,224,0,16,74,70,73,70,0,1,1,1,1,44,1,44,0,0])
+ if(bytes[2]===255 && bytes[3]===224 && String.fromCharCode(...bytes.slice(6,11))==='JFIF\0'){
+ bytes.set(header.slice(11,16),13)
+ return new Blob([bytes],{type:'image/jpeg'})
+ }
+ return new Blob([bytes.slice(0,2),header,bytes.slice(2)],{type:'image/jpeg'})
+}
+const pad=n=>String(+n).padStart(2,'0')
+const valid=()=>fields.every(f=>/^[0-9]{1,4}$/.test(f.value)&&+f.value>0)
+const lines=()=>['E'+pad(fields[0].value),pad(fields[1].value)]
+function preview(){
+ $('example').textContent=valid()?lines().join('\n'):'—'
+ $('example').style.fontSize=$('example').clientWidth*Math.min(.36,1.28/lines()[0].length)+'px'
+}
+fields.forEach(f=>{
+ try{f.value=localStorage.getItem(f.id)||'01'}catch{}
+ f.onfocus=()=>f.select()
+ f.oninput=()=>{f.value=f.value.replace(/\D/g,'');preview()}
+ f.onblur=()=>{if(+f.value)f.value=pad(f.value)}
+})
+function prepare(){
+ if(!valid()){$('message').textContent='Enter both numbers from 1 to 9999.';return false}
+ $('message').textContent=''
+ try{fields.forEach(f=>localStorage.setItem(f.id,f.value))}catch{}
+ return true
+}
+function show(id){
+ document.body.classList.toggle('shooting',id==='camera')
+ for(const s of document.querySelectorAll('section'))s.hidden=s.id!==id
+ $('message').textContent=''
+ if(id==='setup')preview()
+ window.scrollTo(0,0)
+}
+function stop(){
+ session++
+ $('target').hidden=true
+ if(document.fullscreenElement===$('camera'))document.exitFullscreen().catch(()=>{})
+ stream?.getTracks().forEach(t=>t.stop())
+ stream=null;video.srcObject=null
+}
+let timer, markTimer, tapId=0
+function hint(text,delay=2800){
+ clearTimeout(timer)
+ $('hintCam').hidden=false
+ $('hintCam').textContent=text
+ if(delay)timer=setTimeout(()=>$('hintCam').hidden=true,delay)
+}
+function fit(){
+ const w=$('camera').clientWidth,h=$('camera').clientHeight
+ if(!w||!h)return
+ $('frame').style.width=Math.min(w,h*4/3)+'px'
+}
+new ResizeObserver(fit).observe($('camera'))
+// Map displayed pixels through the centred object-fit:cover transform.
+function projection(){
+ const r=video.getBoundingClientRect()
+ const scale=Math.max(r.width/video.videoWidth,r.height/video.videoHeight)
+ const width=video.videoWidth*scale,height=video.videoHeight*scale
+ return {left:r.left+(r.width-width)/2,top:r.top+(r.height-height)/2,width,height,scale}
+}
+function focusOptions(track){
+ const modes=track.getCapabilities?.().focusMode||[]
+ return modes.includes('single-shot')?'single-shot':modes.includes('continuous')?'continuous':null
+}
+function supportsPoint(track){
+ return !!(navigator.mediaDevices.getSupportedConstraints?.().pointsOfInterest || 'pointsOfInterest' in track.getSettings())
+}
+video.onclick=async e=>{
+ const track=stream?.getVideoTracks()[0]
+ if(!track||!video.videoWidth)return
+ const id=++tapId, token=session
+ if(!supportsPoint(track))return hint('Tap focus unavailable here. Try Phone camera.')
+ const p=projection(),x=(e.clientX-p.left)/p.width,y=(e.clientY-p.top)/p.height
+ const target=$('target')
+ target.style.left=e.clientX+'px';target.style.top=e.clientY+'px'
+ target.hidden=false;clearTimeout(markTimer)
+ markTimer=setTimeout(()=>target.hidden=true,1250)
+ const opts={pointsOfInterest:[{x,y}]}
+ const mode=focusOptions(track)
+ if(mode)opts.focusMode=mode
+ if(track.getCapabilities?.().torch)opts.torch=light
+ try{
+ await track.applyConstraints({advanced:[opts]})
+ if(id!==tapId||session!==token)return
+ const point=track.getSettings().pointsOfInterest?.[0]
+ if(point&&Math.hypot(point.x-x,point.y-y)<.04)hint('Focus point requested',1000)
+ else hint('Focus unconfirmed. Try Phone camera for precise focus.')
+ }catch{if(token===session)hint('Tap focus unavailable. Try Phone camera.')}
+}
+function phone(){
+ if(!prepare()||busy)return
+ stop();show('setup');$('native').click()
+}
+$('device').onclick=$('phone').onclick=phone
+video.onresize=fit
+window.onresize=()=>{fit();preview()}
+async function start(){
+ if(!prepare()||busy)return
+ if(!navigator.mediaDevices?.getUserMedia){$('native').click();return}
+ const token=++session
+ show('camera');fit();hint('Opening camera…',0)
+ if(document.fullscreenEnabled)$('camera').requestFullscreen().then(()=>{
+ if(token!==session&&document.fullscreenElement===$('camera'))document.exitFullscreen().catch(()=>{})
+ }).catch(()=>{})
+ $('shoot').disabled=true;$('flash').hidden=true
+ $('live').textContent=lines().join('\n')
+ try{
+ const feed=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:4096},height:{ideal:3072}},audio:false})
+ if(token!==session){feed.getTracks().forEach(t=>t.stop());return}
+ stream=feed;video.srcObject=feed;await video.play()
+ if(token!==session)return
+ fit();$('live').style.fontSize=Math.min(6.48,23/lines()[0].length)+'cqw';$('shoot').disabled=false
+ const track=feed.getVideoTracks()[0]
+ hint(supportsPoint(track)?'Tap to focus · Keep the crack inside the frame':'For tap focus, use Phone camera',4200)
+ light=false;$('flash').textContent='Light off'
+ $('flash').hidden=!feed.getVideoTracks()[0].getCapabilities?.().torch
+ }catch{
+ if(token!==session)return
+ stop();show('setup')
+ $('message').textContent='Camera unavailable. Allow camera access or choose a photo below.'
+ $('choose').textContent='Choose photo or use phone camera'
+ }
+}
+$('flash').onclick=async()=>{
+ try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:!light}]})
+ light=!light;$('flash').textContent=light?'Light on':'Light off'}
+ catch{hint('Light unavailable.')}
+}
+function render(source){
+ if(busy)return
+ busy=true
+ const canvas=document.createElement('canvas')
+ try{
+ const sw=source.videoWidth||source.naturalWidth
+ const sh=source.videoHeight||source.naturalHeight
+ const w=canvas.width=960,h=canvas.height=720
+ const scale=Math.min(w/sw,h/sh),dw=sw*scale,dh=sh*scale
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#eee';ctx.fillRect(0,0,w,h)
+ ctx.imageSmoothingQuality='high'
+ if(source===video){
+ fit()
+ const p=projection(),r=$('frame').getBoundingClientRect()
+ ctx.drawImage(video,(r.left-p.left)/p.scale,(r.top-p.top)/p.scale,r.width/p.scale,r.height/p.scale,0,0,w,h)
+ }else ctx.drawImage(source,(w-dw)/2,(h-dh)/2,dw,dh)
+ stop()
+ const size=Math.min(w*.18,h*.4),x=(w-size)/2,y=h*.96-size
+ ctx.fillStyle='white';ctx.fillRect(x,y,size,size)
+ ctx.fillStyle='#143783';ctx.font='bold '+size*Math.min(.36,1.28/lines()[0].length)+'px Arial'
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ lines().forEach((line,i)=>ctx.fillText(line,w/2,y+size*(.32+i*.38),size*.92))
+ const filename=lines().join('_')+'_'+new Date().toISOString().replace(/[-:.]/g,'')+'.jpg'
+ canvas.toBlob(async blob=>{
+ try{
+ jpeg=await printJPEG(blob)
+ $('write').hidden=!folder
+ $('save').hidden=!!folder
+ $('write').textContent='Save to '+(folder?.name||'folder')
+ busy=false
+ if(!blob){fail();return}
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(jpeg)
+ $('photo').src=$('save').href=url
+ $('save').download=filename
+ $('name').textContent=filename
+ saved=false;show('review')
+ }catch{fail()}
+ },'image/jpeg',.96)
+ }catch{fail()}
+}
+function fail(){busy=false;stop();show('setup');$('message').textContent='Could not read this image. Try a smaller JPEG.'}
+for(const input of [$('file'),$('native')])input.onchange=async()=>{
+ const file=input.files[0];if(!file)return
+ input.value=''
+ const img=new Image(),src=URL.createObjectURL(file)
+ try{img.src=src;await img.decode();render(img)}catch{fail()}finally{URL.revokeObjectURL(src)}
+}
+$('open').onclick=start
+$('choose').onclick=()=>{if(prepare())$('file').click()}
+$('shoot').onclick=()=>render(video)
+$('back').onclick=()=>{stop();show('setup')}
+$('save').onclick=()=>{saved=true;$('name').textContent='Check your downloads before moving on.'}
+function leave(){return saved||confirm('Leave without saving this photo?')}
+$('edit').onclick=()=>{if(leave())show('setup')}
+$('retake').onclick=()=>{if(leave()){show('setup');start()}}
+$('next').onclick=()=>{
+ if(!leave())return
+ const n=+fields[1].value+1
+ fields[1].value=n<=9999?pad(n):''
+ show('setup');prepare()
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&!$('camera').hidden&&!busy){stop();show('setup')}
+})
+preview()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('network').textContent='Offline ready').catch(()=>{})
+</script>
+</body></html>
